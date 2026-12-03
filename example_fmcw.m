@@ -1,13 +1,16 @@
 % Set the filename to an existing capture. No hardware connection required.
 filename = 'runs/test_001.h5';
-out = read_fmcw(filename, 1, []);
+% Set a bounded range before opening a long DMA or streaming record.
+firstSample = 1;
+sampleCount = [];  % Empty loads through the end. Set a count for long records.
+out = read_fmcw(filename, firstSample, sampleCount);
 figure;
 plot(out.t * 1e3, double(out.data));
 xlabel('Time (ms)'); ylabel(out.units);
 legend(string(out.names), 'Interpreter', 'none'); grid on;
 
 % Complex I/Q spectrum, if the channels are present.
-names = string(out.names);
+names = strtrim(string(out.names));
 i = find(names == "I", 1); q = find(names == "Q", 1);
 if ~isempty(i) && ~isempty(q)
     z = double(out.data(:,i)) + 1j * double(out.data(:,q));
